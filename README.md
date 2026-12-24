@@ -1,23 +1,12 @@
-# ThinkPad E14 Gen 7 Arrow Lake OpenCore Research
+# ThinkPad E14 Gen 7 Arrow Lake OpenCore 研究
 
-Experimental OpenCore research for the Lenovo ThinkPad E14 Gen 7 with
-Intel Core Ultra 5 225H (Arrow Lake-H).
+面向搭载 Intel Core Ultra 5 225H（Arrow Lake-H）的 Lenovo ThinkPad E14 Gen 7 的实验性 OpenCore 研究。
 
-> **Status:** Research / experimental. macOS is not yet fully bootable.
+> **状态：** 研究 / 实验阶段。macOS 尚不能完整启动。
 
-## Hardware
+**硬件：** Lenovo ThinkPad E14 Gen 7；Intel Core Ultra 5 225H（Arrow Lake-H）；Intel Arc 130T / Xe-LPG 集成显卡；UEFI 固件已启用 CFG Lock；SMBIOS：MacBookPro16,2。
 
-- Lenovo ThinkPad E14 Gen 7
-- Intel Core Ultra 5 225H
-- Arrow Lake-H
-- Intel Arc 130T / Xe-LPG integrated GPU
-- UEFI firmware
-- CFG Lock enabled by firmware
-- SMBIOS: MacBookPro16,2
-
-## Current boot progress
-
-The current stable baseline reaches:
+**当前启动进度：** 当前稳定基线可到达：
 
 ```text
 OpenCore
@@ -30,16 +19,14 @@ OpenCore
   -> CoreAnalyticsHub start completed
 ```
 
-No later console output is currently visible.
-
-Current Recovery under test:
+目前看不到更后续的控制台输出。当前测试的 Recovery：
 
 ```text
 macOS Sequoia 15.4
 Darwin 24.4.0
 ```
 
-## Current stable CPU configuration
+## 当前稳定的 CPU 配置
 
 ```text
 ProvideCurrentCpuInfo = true
@@ -53,7 +40,7 @@ SetApfsTrimTimeout    = 0
 DisableIoMapper       = true
 ```
 
-Not currently used:
+当前未使用：
 
 ```text
 ctrsmt
@@ -61,7 +48,7 @@ TSC_sync_margin
 npci
 ```
 
-## Current stable Booter configuration
+## 当前稳定的 Booter 配置
 
 ```text
 AllowRelocationBlock   = false
@@ -72,27 +59,15 @@ SetupVirtualMap        = true
 ProvideCustomSlide     = false
 ```
 
-## ACPI findings
+## ACPI 发现
 
-The current baseline includes repairs for:
-
-- five DSDT pass-1 forward Scope problems
-- ArlH_Rvp module-level AML compatibility
-- DptfTabl module-level AML compatibility
-- UsbCTabl module-level AML compatibility
-- duplicate or incompatible firmware SSDT paths
-
-Repeated Apple ACPICA messages such as:
+当前基线修复了五个 DSDT pass-1 前向 Scope 问题，ArlH_Rvp、DptfTabl 和 UsbCTabl 的模块级 AML 兼容性，以及重复或不兼容的固件 SSDT 路径。已消除重复出现的 Apple ACPICA 消息，例如：
 
 ```text
 Unsupported module-level executable opcode 0x70
 ```
 
-were eliminated.
-
-## Kext isolation findings
-
-Known-good at the current boot stage:
+**Kext 隔离结果：** 以下组件在当前启动阶段已知正常：
 
 - Lilu
 - VirtualSMC
@@ -100,28 +75,13 @@ Known-good at the current boot stage:
 - SMCProcessor
 - SMCSuperIO
 
-Known to cause an earlier reproducible regression:
+已知 SMCBatteryManager 和 SMCLightSensor 会导致较早阶段可复现的回归。WhateverGreen 已禁用，因为它未改善当前早期启动问题。
 
-- SMCBatteryManager
-- SMCLightSensor
+**仓库结构：** EFI/stable/ 为脱敏的稳定 OpenCore 基线；ACPI/OEM/ 为原始固件 ACPI 数据（排除私有 MSDM）；ACPI/Fixed/ 为稳定配置启用的 ACPI 表；ACPI/Sources/ 为自定义 ACPI 修复源码；Hardware/ 为脱敏硬件资料；docs/ 为调查与实验笔记；tools/ 为辅助脚本。
 
-WhateverGreen is disabled because it did not improve the current early boot issue.
+## SMBIOS 警告
 
-## Repository structure
-
-```text
-EFI/stable/       Sanitized stable OpenCore baseline
-ACPI/OEM/         Original firmware ACPI data, excluding private MSDM
-ACPI/Fixed/       ACPI tables enabled by the stable configuration
-ACPI/Sources/     Source for custom ACPI repairs
-Hardware/         Sanitized hardware information
-docs/             Investigation and experiment notes
-tools/            Helper scripts
-```
-
-## SMBIOS warning
-
-The public EFI intentionally contains invalid placeholder identity values:
+公开的 EFI 有意使用以下无效的身份占位值：
 
 ```text
 SystemSerialNumber = CHANGEME
@@ -130,18 +90,12 @@ SystemUUID         = 00000000-0000-0000-0000-000000000000
 ROM                = 000000000000
 ```
 
-Generate unique SMBIOS values before attempting to use the EFI.
+尝试使用 EFI 前，请生成唯一的 SMBIOS 值。
 
-## Next investigation
+## 下一步调查
 
-Planned order:
+计划顺序：保持稳定 EFI 不变；测试较新的 Sequoia Recovery / Darwin 版本；若仍停在相同画面，与成功的 Arrow Lake 系统比较 APIC / MADT / X2APIC 行为；仅在确认内核及用户空间启动稳定后，调查 Arrow Lake Xe 显卡。
 
-1. Keep the stable EFI unchanged.
-2. Test newer Sequoia Recovery / Darwin versions.
-3. If the same visible stop remains, compare APIC / MADT / X2APIC behavior with successful Arrow Lake systems.
-4. Investigate Arrow Lake Xe graphics only after kernel/userspace boot is confirmed stable.
+## 免责声明
 
-## Disclaimer
-
-This repository is experimental research material and is not a ready-to-use
-Hackintosh EFI for arbitrary hardware.
+本仓库是实验性研究资料，并非适用于任意硬件的开箱即用黑苹果 EFI。
